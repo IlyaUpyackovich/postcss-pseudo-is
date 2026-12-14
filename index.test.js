@@ -1,11 +1,13 @@
+let { describe, it } = require('node:test')
+let assert = require('node:assert/strict')
 let postcss = require('postcss')
 
 let plugin = require('./')
 
 async function run(input, output, opts) {
   let result = await postcss([plugin(opts)]).process(input, { from: undefined })
-  expect(result.css).toEqual(output)
-  expect(result.warnings()).toHaveLength(0)
+  assert.equal(result.css, output)
+  assert.equal(result.warnings().length, 0)
 }
 
 describe('One instance of :is()', () => {
@@ -49,6 +51,11 @@ describe('One instance of :is()', () => {
     )
   })
 
+  it('Moves a tag within to the front of the compound', async () => {
+    await run('.a:is(b, c) {}', 'b.a,c.a {}')
+    await run('.x:is(a b) c {}', 'a b.x c {}')
+  })
+
   it('Three pseudo-classes within attached to any selector before and any selector after the pseudo-class', async () => {
     await run(
       'button:is(:hover, :focus, :active) .label {}',
@@ -56,6 +63,15 @@ describe('One instance of :is()', () => {
       {}
     )
   })
+})
+
+it('Leaves selectors without :is() untouched', async () => {
+  await run('ul  >  li,  a:hover {}', 'ul  >  li,  a:hover {}')
+})
+
+it('Leaves :is without arguments untouched', async () => {
+  await run('a, :is() {}', 'a,:is() {}')
+  await run('a:is, :is(b) {}', 'a:is,b {}')
 })
 
 describe('Multiple instances of :is()', () => {
@@ -75,5 +91,18 @@ describe('Multiple instances of :is()', () => {
       ':is(header, main) :is(section, article) :is(h2, h3) {}',
       'header section h2,header section h3,header article h2,header article h3,main section h2,main section h3,main article h2,main article h3 {}'
     )
+  })
+})
+
+describe('Nested :is()', () => {
+  it('Expands :is() inside :is()', async () => {
+    await run(
+      'x:is(.a, :is(.b, .c)) y { color: red }',
+      'x.a y,x.b y,x.c y { color: red }'
+    )
+  })
+
+  it('Leaves :is() inside other pseudo-classes', async () => {
+    await run(':not(:is(a, b)) {}', ':not(:is(a,b)) {}')
   })
 })

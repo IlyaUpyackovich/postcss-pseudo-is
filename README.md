@@ -41,6 +41,8 @@ nav section h1, nav article h1, nav aside h1, nav nav h1 {
 }
 ```
 
+Nested `:is()` works: `:is(a, :is(b, c))` becomes `a, b, c`.
+
 ## Install
 ```
 npm i -D postcss postcss-pseudo-is
@@ -49,6 +51,18 @@ or
 ```
 yarn add -D postcss postcss-pseudo-is
 ```
+
+The plugin needs Node.js 18 or later and PostCSS 8.
+
+## Do you need it?
+
+All main browsers support `:is()` since 2021.
+If you do not support older browsers, you can ship `:is()` as it is.
+
+If you need a polyfill with correct specificity, use
+[`@csstools/postcss-is-pseudo-class`]. `postcss-preset-env` includes it.
+
+[`@csstools/postcss-is-pseudo-class`]: https://www.npmjs.com/package/@csstools/postcss-is-pseudo-class
 
 ## :warning: Warning :warning:
 
@@ -78,9 +92,12 @@ and set this plugin in settings.
 
 [official docs]: https://github.com/postcss/postcss#usage
 
+The package includes TypeScript types, so it also works in `postcss.config.ts`.
+
 
 ## Limitations
  - The specificity of the `:is()` pseudo-class is not replaced by the specificity of its most specific argument
  - Not avoiding selector list invalidation
  - Can't handle complex selectors
+ - Leaves `:is()` inside other pseudo-classes, such as `:not(:is(a, b))`, as it is
  - And much more...
