@@ -41,6 +41,8 @@ nav section h1, nav article h1, nav aside h1, nav nav h1 {
 }
 ```
 
+Nested `:is()` works: `:is(a, :is(b, c))` becomes `a, b, c`.
+
 ## Install
 ```
 npm i -D postcss postcss-pseudo-is
@@ -99,5 +101,3 @@ The package includes TypeScript types, so it also works in `postcss.config.ts`.
  - Can't handle complex selectors
  - Leaves `:is()` inside other pseudo-classes, such as `:not(:is(a, b))`, as it is
  - And much more...
-
-Nested `:is()` works: `:is(a, :is(b, c))` becomes `a, b, c`.
