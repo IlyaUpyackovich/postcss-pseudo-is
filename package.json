@@ -20,7 +20,10 @@
   },
   "author": "Ilya Upyackovich <ilyaupyackovich@pm.me>",
   "license": "MIT",
-  "repository": "https://github.com/IlyaUpyackovich/postcss-pseudo-is.git",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IlyaUpyackovich/postcss-pseudo-is.git"
+  },
   "dependencies": {
     "postcss-selector-parser": "^7.2.1"
   },
